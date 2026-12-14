@@ -173,7 +173,7 @@
   }
   #roomBanner[hidden]{ display:none; }
   .room-badge{
-    display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:13px;
+    display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:12.5px; flex-wrap:wrap;
   }
   .room-dot{
     width:9px; height:9px; border-radius:50%; background:var(--pink-bright);
@@ -187,9 +187,10 @@
   .btn-mini{
     font-family:var(--font-mono); font-size:11.5px; font-weight:700;
     padding:6px 11px; border-radius:7px; cursor:pointer;
-    background:var(--panel-2); border:1px solid var(--border-dim); color:var(--ivory);
+    background:linear-gradient(135deg, var(--pink), var(--purple-acc));
+    border:none; color:#190926;
   }
-  .btn-mini:hover{ border-color:var(--pink-bright); }
+  .btn-mini:hover{ filter:brightness(1.08); }
 
   .promo-choices{ display:flex; gap:10px; justify-content:center; }
   .promo-choices button{
@@ -397,44 +398,44 @@
 
   <header>
     <h1>Chess ng Masasarap</h1>
-    <p>Pumili ka lang, then buala. No legal-move hints — plays like a real board. Wag ka mag illegal ah.</p>
+    <p>Select a piece, then select the square to move it to. No legal-move hints — plays like a real board. Illegal moves simply cannot be completed.</p>
     <div class="hairline"></div>
   </header>
 
   <!-- Setup overlay -->
   <div id="setupOverlay" class="overlay">
     <div class="card-box">
-      <h2>Tara Na BOT</h2>
-      <p>Choose your opponent bot</p>
+      <h2>New Game</h2>
+      <p>Choose your opponent</p>
       <div class="time-grid" id="opponentGrid" style="margin-bottom:14px;">
         <button class="time-btn opp-btn active" data-opp="human"><span class="mins">🧑</span><span class="label">Local 2P</span></button>
-        <button class="time-btn opp-btn" data-opp="easy"><span class="mins">🤖</span><span class="label">HAHAH BOT Easy</span></button>
-        <button class="time-btn opp-btn" data-opp="medium"><span class="mins">🤖</span><span class="label">BOT Medium lang</span></button>
-        <button class="time-btn opp-btn" data-opp="hard"><span class="mins">🤖</span><span class="label">BOT Hard to be</span></button>
-        <button class="time-btn opp-btn online-span" data-opp="online"><span class="mins">🌐</span><span class="label">Online User-to-User</span></button>
+        <button class="time-btn opp-btn" data-opp="easy"><span class="mins">🤖</span><span class="label">CPU Easy</span></button>
+        <button class="time-btn opp-btn" data-opp="medium"><span class="mins">🤖</span><span class="label">CPU Medium</span></button>
+        <button class="time-btn opp-btn" data-opp="hard"><span class="mins">🤖</span><span class="label">CPU Hard</span></button>
+        <button class="time-btn opp-btn online-span" data-opp="online"><span class="mins">🔗</span><span class="label">Online Invite Link</span></button>
       </div>
 
       <!-- Online Room Panel -->
       <div id="onlineBox" class="online-box" hidden>
         <div class="online-tabs">
-          <button type="button" class="online-tab active" id="tabCreate">Create Room (White)</button>
-          <button type="button" class="online-tab" id="tabJoin">Join Room (Black)</button>
+          <button type="button" class="online-tab active" id="tabCreate">Create Invite Link</button>
+          <button type="button" class="online-tab" id="tabJoin">Have a Code?</button>
         </div>
         <div id="createInfo">
-          <p class="online-hint" style="margin-top:0;">Pick a time control below to generate a room code, then share it with your opponent.</p>
+          <p class="online-hint" style="margin-top:0;">Pick a time control below to get a direct invite link you can send to your friend.</p>
         </div>
         <div id="joinInfo" hidden>
           <div class="join-row">
             <input type="text" id="joinCodeInput" class="room-input" maxlength="8" placeholder="ENTER CODE">
             <button type="button" id="joinRoomBtn" class="btn brass" style="padding:10px 14px;">Join</button>
           </div>
-          <p class="online-hint">Time control is set automatically by the room host.</p>
+          <p class="online-hint">Or simply open the invite link your friend sent you.</p>
         </div>
         <p id="onlineErr" class="online-err" hidden></p>
       </div>
 
       <div id="timeControlSection">
-        <p>Pumili ka na hampaslupa</p>
+        <p>Choose a time control to begin</p>
         <div class="time-grid">
           <button class="time-btn" data-mins="10"><span class="mins">10</span><span class="label">Minutes Bullet</span></button>
           <button class="time-btn" data-mins="20"><span class="mins">20</span><span class="label">Minutes</span></button>
@@ -449,7 +450,7 @@
   <!-- Promotion overlay -->
   <div id="promotionOverlay" class="overlay" hidden>
     <div class="card-box">
-      <h2>Promote Pawn kung baliw ka</h2>
+      <h2>Promote Pawn</h2>
       <p>Choose the piece</p>
       <div class="promo-choices">
         <button data-p="Q">♛</button>
@@ -463,9 +464,9 @@
   <!-- Result overlay -->
   <div id="resultOverlay" class="overlay" hidden>
     <div class="card-box">
-      <h2 id="resultTitle">Checkmate Basik, palakas ka pa.</h2>
+      <h2 id="resultTitle">Checkmate</h2>
       <p id="resultDetail" class="result-detail">White wins the game.</p>
-      <button id="playAgainBtn" class="btn brass">Ano Tara</button>
+      <button id="playAgainBtn" class="btn brass">New Game</button>
     </div>
   </div>
 
@@ -476,9 +477,8 @@
         <span id="roomStatusText">Waiting for opponent...</span>
       </div>
       <div class="room-badge">
-        <span>ROOM:</span>
         <span class="room-code-pill" id="roomCodeDisplay">------</span>
-        <button type="button" class="btn-mini" id="copyCodeBtn">Copy</button>
+        <button type="button" class="btn-mini" id="copyLinkBtn">Copy Invite Link</button>
       </div>
     </div>
 
@@ -512,8 +512,8 @@
     </aside>
 
     <div class="controls">
-      <button class="btn danger" id="resignBtn">Resign mahina</button>
-      <button class="btn" id="newGameBtn">Ano isa pa?</button>
+      <button class="btn danger" id="resignBtn">Resign</button>
+      <button class="btn" id="newGameBtn">New Game</button>
     </div>
   </main>
 
@@ -1091,7 +1091,7 @@
   const COMPUTER_DEPTH = { easy:1, medium:2, hard:3 };
 
   /* ============================================================
-     UI / APP STATE + ONLINE PEERJS MULTIPLAYER
+     UI / APP STATE + ONE-CLICK INVITE LINK MULTIPLAYER
      ============================================================ */
   const boardEl = document.getElementById('board');
   const setupOverlay = document.getElementById('setupOverlay');
@@ -1131,7 +1131,7 @@
   const roomDot = document.getElementById('roomDot');
   const roomStatusText = document.getElementById('roomStatusText');
   const roomCodeDisplay = document.getElementById('roomCodeDisplay');
-  const copyCodeBtn = document.getElementById('copyCodeBtn');
+  const copyLinkBtn = document.getElementById('copyLinkBtn');
 
   let gameState = createInitialState();
   let selected = null;
@@ -1156,6 +1156,22 @@
   let conn = null;
   let roomCode = '';
 
+  function buildInviteUrl(code){
+    const url = new URL(window.location.href);
+    url.searchParams.set('room', code);
+    return url.toString();
+  }
+
+  function clearUrlRoomParam(){
+    try{
+      const url = new URL(window.location.href);
+      if(url.searchParams.has('room')){
+        url.searchParams.delete('room');
+        window.history.replaceState({}, '', url.toString());
+      }
+    }catch(e){}
+  }
+
   function cleanupNetwork(){
     if(conn){ try{ conn.close(); }catch(e){} conn = null; }
     if(peer){ try{ peer.destroy(); }catch(e){} peer = null; }
@@ -1163,6 +1179,7 @@
     onlineReady = false;
     roomCode = '';
     roomBanner.hidden = true;
+    clearUrlRoomParam();
   }
 
   function makeRoomCode(){
@@ -1178,24 +1195,27 @@
     onlineErr.textContent = msg;
   }
 
-  document.querySelectorAll('.opp-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      document.querySelectorAll('.opp-btn').forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active');
-      opponentMode = btn.dataset.opp;
-      setOnlineError('');
-      if(opponentMode === 'online'){
-        onlineBox.hidden = false;
-        tabCreate.classList.add('active');
-        tabJoin.classList.remove('active');
-        createInfo.hidden = false;
-        joinInfo.hidden = true;
-        timeControlSection.hidden = false;
-      } else {
-        onlineBox.hidden = true;
-        timeControlSection.hidden = false;
-      }
+  function selectOpponentMode(mode){
+    document.querySelectorAll('.opp-btn').forEach(b=>{
+      b.classList.toggle('active', b.dataset.opp === mode);
     });
+    opponentMode = mode;
+    setOnlineError('');
+    if(opponentMode === 'online'){
+      onlineBox.hidden = false;
+      tabCreate.classList.add('active');
+      tabJoin.classList.remove('active');
+      createInfo.hidden = false;
+      joinInfo.hidden = true;
+      timeControlSection.hidden = false;
+    } else {
+      onlineBox.hidden = true;
+      timeControlSection.hidden = false;
+    }
+  }
+
+  document.querySelectorAll('.opp-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> selectOpponentMode(btn.dataset.opp));
   });
 
   tabCreate.addEventListener('click', ()=>{
@@ -1217,12 +1237,21 @@
     joinCodeInput.focus();
   });
 
-  copyCodeBtn.addEventListener('click', ()=>{
+  copyLinkBtn.addEventListener('click', ()=>{
     if(!roomCode) return;
-    navigator.clipboard?.writeText(roomCode).then(()=>{
-      copyCodeBtn.textContent = 'Copied!';
-      setTimeout(()=>{ copyCodeBtn.textContent = 'Copy'; }, 1500);
-    }).catch(()=>{});
+    const link = buildInviteUrl(roomCode);
+    if(navigator.share){
+      navigator.share({
+        title: 'Chess ng Masasarap',
+        text: 'Join my chess match!',
+        url: link
+      }).catch(()=>{});
+    } else if(navigator.clipboard){
+      navigator.clipboard.writeText(link).then(()=>{
+        copyLinkBtn.textContent = 'Link Copied!';
+        setTimeout(()=>{ copyLinkBtn.textContent = 'Copy Invite Link'; }, 1800);
+      }).catch(()=>{});
+    }
   });
 
   function sendNet(payload){
@@ -1236,7 +1265,6 @@
     conn.on('data', (data)=>{
       if(!data || typeof data !== 'object') return;
       if(data.type === 'init' && myColor === 'b'){
-        // Guest receives time control from Host
         initBoardSession(data.minsValue, true, 'b');
         onlineReady = true;
         roomDot.classList.remove('waiting');
@@ -1245,7 +1273,6 @@
         Sound.gameStart();
       } else if(data.type === 'move'){
         if(gameOverFlag) return;
-        // Re-verify move locally against current gameState
         const legal = legalMoves(gameState, data.move.from.r, data.move.from.c);
         const matched = legal.find(m =>
           m.to.r === data.move.to.r &&
@@ -1293,7 +1320,7 @@
       roomBanner.hidden = false;
       roomDot.classList.add('waiting');
       roomCodeDisplay.textContent = roomCode;
-      roomStatusText.textContent = 'Waiting for opponent to join...';
+      roomStatusText.textContent = 'Send invite link to start...';
       updateStatusLine();
     });
 
@@ -1315,10 +1342,10 @@
     });
   }
 
-  joinRoomBtn.addEventListener('click', ()=>{
-    const code = joinCodeInput.value.trim().toUpperCase();
+  function joinRoomByCode(rawCode){
+    const code = (rawCode || '').trim().toUpperCase();
     if(code.length < 4){
-      setOnlineError('Enter the 6-character room code from your friend.');
+      setOnlineError('Invalid room code.');
       return;
     }
     if(typeof Peer === 'undefined'){
@@ -1356,7 +1383,9 @@
       joinRoomBtn.textContent = 'Join';
       setOnlineError('Room not found or offline (' + (err.type || 'error') + ').');
     });
-  });
+  }
+
+  joinRoomBtn.addEventListener('click', ()=> joinRoomByCode(joinCodeInput.value));
 
   function formatTime(sec){
     if(unlimited) return '∞';
@@ -1553,7 +1582,7 @@
   function updateStatusLine(){
     if(gameOverFlag) return;
     if(isOnline && !onlineReady){
-      statusLineEl.textContent = 'Share room code ' + roomCode + ' to start';
+      statusLineEl.textContent = 'Tap Copy Invite Link and send it to your opponent';
       return;
     }
     const color = gameState.turn==='w' ? 'White' : 'Black';
@@ -1746,6 +1775,20 @@
     gameArea.hidden = true;
     setupOverlay.hidden = false;
   });
+
+  // Auto-join if opened via ?room=CODE invite link
+  (function checkInviteParam(){
+    try{
+      const params = new URLSearchParams(window.location.search);
+      const inviteRoom = params.get('room');
+      if(inviteRoom){
+        selectOpponentMode('online');
+        tabJoin.click();
+        joinCodeInput.value = inviteRoom.toUpperCase();
+        joinRoomByCode(inviteRoom);
+      }
+    }catch(e){}
+  })();
 
 })();
 </script>
