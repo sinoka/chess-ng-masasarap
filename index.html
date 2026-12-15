@@ -194,6 +194,12 @@
     background:linear-gradient(135deg, var(--pink), var(--purple-acc));
     border:none; color:#190926;
   }
+  .btn-mini.mic-live{
+    background:rgba(232,121,249,.22);
+    border-color:var(--pink-bright);
+    color:var(--ivory);
+    box-shadow:0 0 12px rgba(244,114,182,.35);
+  }
 
   .promo-choices{ display:flex; gap:10px; justify-content:center; }
   .promo-choices button{
@@ -398,6 +404,7 @@
 </head>
 <body>
   <div id="errorBanner" hidden></div>
+  <audio id="remoteVoiceAudio" autoplay playsinline></audio>
 
   <header>
     <h1>Chess ng Masasarap</h1>
@@ -484,6 +491,7 @@
         <span class="room-code-pill" id="roomCodeDisplay">------</span>
         <button type="button" class="btn-mini" id="copyCodeBtn">Copy</button>
         <button type="button" class="btn-mini accent" id="copyLinkBtn">Copy Link</button>
+        <button type="button" class="btn-mini" id="micToggleBtn">Mic: Off</button>
       </div>
     </div>
 
@@ -653,7 +661,7 @@
   function isSquareAttacked(board, r, c, byColor){
     if(byColor==='w'){
       if(inBounds(r+1,c-1) && board[r+1][c-1] && board[r+1][c-1].type==='P' && board[r+1][c-1].color==='w') return true;
-      if(inBounds(r+1,c+1) && board[r+1][c+1] && board[r+1][c+1].type==='P' && board[r+1][c+1].color==='w') return true;
+      if(inBounds(r+1,c+1) && board[r+1][c+1] && board[r+1][c+1].type==='P' && board[r+1][c-1]?.color==='w') return true;
     } else {
       if(inBounds(r-1,c-1) && board[r-1][c-1] && board[r-1][c-1].type==='P' && board[r-1][c-1].color==='b') return true;
       if(inBounds(r-1,c+1) && board[r-1][c+1] && board[r-1][c+1].type==='P' && board[r-1][c+1].color==='b') return true;
@@ -1096,7 +1104,7 @@
   const COMPUTER_DEPTH = { easy:1, medium:2, hard:3 };
 
   /* ============================================================
-     UI / APP STATE + IMPROVED ONLINE PEERJS MULTIPLAYER
+     UI / APP STATE + IMPROVED ONLINE PEERJS MULTIPLAYER + OPEN MIC
      ============================================================ */
   const boardEl = document.getElementById('board');
   const setupOverlay = document.getElementById('setupOverlay');
@@ -1138,6 +1146,8 @@
   const roomCodeDisplay = document.getElementById('roomCodeDisplay');
   const copyCodeBtn = document.getElementById('copyCodeBtn');
   const copyLinkBtn = document.getElementById('copyLinkBtn');
+  const micToggleBtn = document.getElementById('micToggleBtn');
+  const remoteVoiceAudio = document.getElementById('remoteVoiceAudio');
 
   let gameState = createInitialState();
   let selected = null;
@@ -1193,6 +1203,78 @@
   let hostHeartbeatTimer = null;
   let hostMinsValue = '10';
 
+  // Open Mic state
+  let localStream = null;
+  let micEnabled = false;
+  let activeMediaCall = null;
+
+  function updateMicButtonUI(){
+    micToggleBtn.textContent = micEnabled ? 'Mic: On (Live)' : 'Mic: Off';
+    micToggleBtn.classList.toggle('mic-live', micEnabled);
+  }
+
+  function attachRemoteStream(remoteStream){
+    if(!remoteVoiceAudio || !remoteStream) return;
+    remoteVoiceAudio.srcObject = remoteStream;
+    remoteVoiceAudio.play().catch(()=>{});
+  }
+
+  function stopMic(){
+    if(activeMediaCall){
+      try{ activeMediaCall.close(); }catch(e){}
+      activeMediaCall = null;
+    }
+    if(localStream){
+      localStream.getTracks().forEach(t=>{ try{ t.stop(); }catch(e){} });
+      localStream = null;
+    }
+    if(remoteVoiceAudio){
+      remoteVoiceAudio.srcObject = null;
+    }
+    micEnabled = false;
+    updateMicButtonUI();
+  }
+
+  async function toggleOpenMic(){
+    if(!isOnline || !peer || !onlineReady){
+      alert('Wait until your opponent is connected to the room first.');
+      return;
+    }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      alert('Your browser does not support microphone access.');
+      return;
+    }
+
+    if(!localStream){
+      try{
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: false
+        });
+        micEnabled = true;
+        updateMicButtonUI();
+        const remotePeerId = (myColor === 'w') ? (conn && conn.peer) : (PEER_PREFIX + roomCode);
+        if(remotePeerId && peer && !peer.destroyed){
+          activeMediaCall = peer.call(remotePeerId, localStream);
+          if(activeMediaCall){
+            activeMediaCall.on('stream', attachRemoteStream);
+          }
+        }
+      }catch(err){
+        micEnabled = false;
+        updateMicButtonUI();
+        alert('Microphone permission blocked or unavailable.');
+      }
+      return;
+    }
+
+    micEnabled = !micEnabled;
+    localStream.getAudioTracks().forEach(track=>{ track.enabled = micEnabled; });
+    updateMicButtonUI();
+  }
+
+  micToggleBtn.addEventListener('click', toggleOpenMic);
+
   function buildInviteUrl(code){
     const url = new URL(window.location.href);
     url.searchParams.set('room', code);
@@ -1210,6 +1292,7 @@
   }
 
   function cleanupNetwork(){
+    stopMic();
     if(joinTimeoutTimer){ clearTimeout(joinTimeoutTimer); joinTimeoutTimer = null; }
     if(hostHeartbeatTimer){ clearInterval(hostHeartbeatTimer); hostHeartbeatTimer = null; }
     if(conn){ try{ conn.close(); }catch(e){} conn = null; }
@@ -1358,10 +1441,31 @@
     });
 
     conn.on('close', ()=>{
+      stopMic();
       if(!gameOverFlag && isOnline){
         roomDot.classList.add('waiting');
         roomStatusText.textContent = 'Opponent disconnected';
         endGame('disconnect', myColor, true);
+      }
+    });
+  }
+
+  function wirePeerMediaEvents(peerInstance){
+    peerInstance.on('call', async (incomingCall)=>{
+      activeMediaCall = incomingCall;
+      incomingCall.on('stream', attachRemoteStream);
+      try{
+        if(!localStream){
+          localStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+            video: false
+          });
+          micEnabled = true;
+          updateMicButtonUI();
+        }
+        incomingCall.answer(localStream);
+      }catch(e){
+        incomingCall.answer();
       }
     });
   }
@@ -1375,6 +1479,7 @@
     hostMinsValue = minsValue;
     roomCode = makeRoomCode();
     peer = new Peer(PEER_PREFIX + roomCode, PEER_OPTIONS);
+    wirePeerMediaEvents(peer);
 
     peer.on('open', ()=>{
       initBoardSession(minsValue, true, 'w');
@@ -1443,6 +1548,7 @@
     roomCode = code;
     myColor = 'b';
     peer = new Peer(PEER_OPTIONS);
+    wirePeerMediaEvents(peer);
 
     joinTimeoutTimer = setTimeout(()=>{
       if(!onlineReady){
@@ -1805,6 +1911,7 @@
     myColor = assignedColor || 'w';
     vsComputer = (!isOnline && opponentMode !== 'human');
     computerThinking = false;
+    updateMicButtonUI();
 
     if(isOnline){
       if(myColor === 'w'){
