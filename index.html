@@ -413,7 +413,7 @@
 
   <header>
     <h1>Chess ng Masasarap</h1>
-    <p>Pumili ka lang, then buala. No legal-move hints — plays like a real board. Wag ka mag illegal ah.</p>
+    <p>Pumili ka lang, then buala. No legal-move hints. Wag ka mag illegal ah.</p>
     <div class="hairline"></div>
   </header>
 
@@ -666,7 +666,7 @@
   function isSquareAttacked(board, r, c, byColor){
     if(byColor==='w'){
       if(inBounds(r+1,c-1) && board[r+1][c-1] && board[r+1][c-1].type==='P' && board[r+1][c-1].color==='w') return true;
-      if(inBounds(r+1,c+1) && board[r+1][c+1] && board[r+1][c+1].type==='P' && board[r+1][c+1].color==='w') return true;
+      if(inBounds(r+1,c+1) && board[r+1][c+1] && board[r+1][c+1].type==='P' && board[r+1][c-1]?.color==='w') return true;
     } else {
       if(inBounds(r-1,c-1) && board[r-1][c-1] && board[r-1][c-1].type==='P' && board[r-1][c-1].color==='b') return true;
       if(inBounds(r-1,c+1) && board[r-1][c+1] && board[r-1][c+1].type==='P' && board[r-1][c+1].color==='b') return true;
@@ -1197,7 +1197,6 @@
   let joinTimeoutTimer = null;
   let helloRetryTimer = null;
   let hostHeartbeatTimer = null;
-  let hostOpenWatchdog = null;
   let hostMinsValue = '10';
 
   // Open Mic state (only activates when user clicks Mic button)
@@ -1300,7 +1299,6 @@
     stopMic();
     clearJoinTimers();
     if(hostHeartbeatTimer){ clearInterval(hostHeartbeatTimer); hostHeartbeatTimer = null; }
-    if(hostOpenWatchdog){ clearTimeout(hostOpenWatchdog); hostOpenWatchdog = null; }
     if(conn){ try{ conn.close(); }catch(e){} conn = null; }
     if(peer){ try{ peer.destroy(); }catch(e){} peer = null; }
     isOnline = false;
@@ -1398,17 +1396,22 @@
     }
   }
 
+  function markHostConnected(){
+    if(onlineReady) return;
+    onlineReady = true;
+    roomDot.classList.remove('waiting');
+    roomStatusText.textContent = 'Opponent connected — Playing as White';
+    sendNet({ type: 'init', minsValue: hostMinsValue });
+    updateStatusLine();
+    Sound.gameStart();
+  }
+
   function bindConnection(connection){
     conn = connection;
     conn.on('data', (data)=>{
       if(!data || typeof data !== 'object') return;
       if(data.type === 'hello' && myColor === 'w'){
-        onlineReady = true;
-        roomDot.classList.remove('waiting');
-        roomStatusText.textContent = 'Opponent connected — Playing as White';
-        sendNet({ type: 'init', minsValue: hostMinsValue });
-        updateStatusLine();
-        Sound.gameStart();
+        markHostConnected();
       } else if(data.type === 'init' && myColor === 'b'){
         if(onlineReady) return;
         clearJoinTimers();
@@ -1471,26 +1474,16 @@
 
   function connectHostPeer(){
     if(peer){ try{ peer.destroy(); }catch(e){} peer = null; }
-    if(hostOpenWatchdog){ clearTimeout(hostOpenWatchdog); hostOpenWatchdog = null; }
+    if(hostHeartbeatTimer){ clearInterval(hostHeartbeatTimer); hostHeartbeatTimer = null; }
 
-    let peerOpened = false;
     peer = new Peer(PEER_PREFIX + roomCode, PEER_OPTIONS);
     wirePeerMediaEvents(peer);
 
-    hostOpenWatchdog = setTimeout(()=>{
-      if(!peerOpened && isOnline && myColor === 'w'){
-        roomStatusText.textContent = 'Retrying signaling server...';
-        connectHostPeer();
-      }
-    }, 8000);
-
     peer.on('open', ()=>{
-      peerOpened = true;
-      if(hostOpenWatchdog){ clearTimeout(hostOpenWatchdog); hostOpenWatchdog = null; }
-      roomStatusText.textContent = "Waiting, i'm the man who can't be moved...";
-      updateStatusLine();
-
-      if(hostHeartbeatTimer) clearInterval(hostHeartbeatTimer);
+      if(!onlineReady){
+        roomStatusText.textContent = "Waiting, i'm the man who can't be moved...";
+        updateStatusLine();
+      }
       hostHeartbeatTimer = setInterval(()=>{
         if(peer && peer.disconnected && !peer.destroyed){
           try{ peer.reconnect(); }catch(e){}
@@ -1508,12 +1501,7 @@
       if(conn && conn.open){ incoming.close(); return; }
       bindConnection(incoming);
       incoming.on('open', ()=>{
-        onlineReady = true;
-        roomDot.classList.remove('waiting');
-        roomStatusText.textContent = 'Opponent connected — Playing as White';
-        sendNet({ type: 'init', minsValue: hostMinsValue });
-        updateStatusLine();
-        Sound.gameStart();
+        markHostConnected();
       });
     });
 
@@ -1524,7 +1512,9 @@
         connectHostPeer();
         return;
       }
-      roomStatusText.textContent = 'Server error (' + (err.type || 'network') + '), retrying...';
+      if(!onlineReady){
+        roomStatusText.textContent = 'Server notice (' + (err.type || 'network') + '), keeping room open...';
+      }
     });
   }
 
@@ -1537,7 +1527,6 @@
     hostMinsValue = minsValue;
     roomCode = makeRoomCode();
 
-    // Enter the board immediately so the host never gets stuck on the setup modal
     initBoardSession(minsValue, true, 'w');
     onlineReady = false;
     roomBanner.hidden = false;
@@ -1579,7 +1568,7 @@
         if(peer){ try{ peer.destroy(); }catch(e){} peer = null; }
         joinRoomBtn.disabled = false;
         joinRoomBtn.textContent = 'Join';
-        setOnlineError('Hindi maka-connect sa room ' + code + '. Siguraduhing nakapasok na sa board ang host.');
+        setOnlineError('Di ka makakapasok be ' + code + '. double check if naka connect yung host.');
       }
     }, 15000);
 
@@ -2015,6 +2004,7 @@
         selectOpponentMode('online');
         tabJoin.click();
         joinCodeInput.value = inviteRoom.toUpperCase();
+        setOnlineError('Connecting to room ' + inviteRoom.toUpperCase() + '...');
         joinRoomByCode(inviteRoom);
       }
     }catch(e){}
