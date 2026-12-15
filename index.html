@@ -411,11 +411,11 @@
       <h2>Tara Na BOT</h2>
       <p>Choose your opponent bot</p>
       <div class="time-grid" id="opponentGrid" style="margin-bottom:14px;">
-        <button class="time-btn opp-btn active" data-opp="human"><span class="mins">🧑</span><span class="label">Local 2P</span></button>
+        <button class="time-btn opp-btn active" data-opp="human"><span class="mins">🧑</span><span class="label">Tao vs Tao ka ba?</span></button>
         <button class="time-btn opp-btn" data-opp="easy"><span class="mins">🤖</span><span class="label">HAHAH BOT Easy</span></button>
         <button class="time-btn opp-btn" data-opp="medium"><span class="mins">🤖</span><span class="label">BOT Medium lang</span></button>
         <button class="time-btn opp-btn" data-opp="hard"><span class="mins">🤖</span><span class="label">BOT Hard to be</span></button>
-        <button class="time-btn opp-btn online-span" data-opp="online"><span class="mins">🌐</span><span class="label">Online User-to-User</span></button>
+        <button class="time-btn opp-btn online-span" data-opp="online"><span class="mins">🌐</span><span class="label">Online ikaw-at-ako</span></button>
       </div>
 
       <!-- Online Room Panel -->
@@ -425,7 +425,7 @@
           <button type="button" class="online-tab" id="tabJoin">Join Room (Black)</button>
         </div>
         <div id="createInfo">
-          <p class="online-hint" style="margin-top:0;">Pick a time control below to generate a room code & invite link, then share it with your opponent.</p>
+          <p class="online-hint" style="margin-top:0;">pili ka lang ng time dyan sa ilalim.</p>
         </div>
         <div id="joinInfo" hidden>
           <div class="join-row">
@@ -453,8 +453,8 @@
   <!-- Promotion overlay -->
   <div id="promotionOverlay" class="overlay" hidden>
     <div class="card-box">
-      <h2>Promote Pawn kung baliw ka</h2>
-      <p>Choose the piece</p>
+      <h2>Congrats kupal</h2>
+      <p>Pili ka na</p>
       <div class="promo-choices">
         <button data-p="Q">♛</button>
         <button data-p="R">♜</button>
@@ -477,12 +477,12 @@
     <div id="roomBanner" hidden>
       <div class="room-badge">
         <span class="room-dot waiting" id="roomDot"></span>
-        <span id="roomStatusText">Waiting for opponent...</span>
+        <span id="roomStatusText">Waiting, i'm the man who can't be moved...</span>
       </div>
       <div class="room-badge">
         <span>ROOM:</span>
         <span class="room-code-pill" id="roomCodeDisplay">------</span>
-        <button type="button" class="btn-mini" id="copyCodeBtn">Copy Code</button>
+        <button type="button" class="btn-mini" id="copyCodeBtn">Copy</button>
         <button type="button" class="btn-mini accent" id="copyLinkBtn">Copy Link</button>
       </div>
     </div>
@@ -1191,6 +1191,7 @@
   let roomCode = '';
   let joinTimeoutTimer = null;
   let hostHeartbeatTimer = null;
+  let hostMinsValue = '10';
 
   function buildInviteUrl(code){
     const url = new URL(window.location.href);
@@ -1281,7 +1282,7 @@
     if(!roomCode) return;
     navigator.clipboard?.writeText(roomCode).then(()=>{
       copyCodeBtn.textContent = 'Copied!';
-      setTimeout(()=>{ copyCodeBtn.textContent = 'Copy Code'; }, 1500);
+      setTimeout(()=>{ copyCodeBtn.textContent = 'Copy'; }, 1500);
     }).catch(()=>{});
   });
 
@@ -1313,7 +1314,6 @@
     conn.on('data', (data)=>{
       if(!data || typeof data !== 'object') return;
       if(data.type === 'hello' && myColor === 'w'){
-        // Guest connected and requested initial game state
         onlineReady = true;
         roomDot.classList.remove('waiting');
         roomStatusText.textContent = 'Opponent connected — Playing as White';
@@ -1366,8 +1366,6 @@
     });
   }
 
-  let hostMinsValue = '10';
-
   function startOnlineHost(minsValue){
     if(typeof Peer === 'undefined'){
       setOnlineError('PeerJS failed to load. Check your internet connection.');
@@ -1384,10 +1382,9 @@
       roomBanner.hidden = false;
       roomDot.classList.add('waiting');
       roomCodeDisplay.textContent = roomCode;
-      roomStatusText.textContent = 'Waiting for opponent to join...';
+      roomStatusText.textContent = "Waiting, i'm the man who can't be moved...";
       updateStatusLine();
 
-      // Keep signaling socket alive while waiting for opponent
       hostHeartbeatTimer = setInterval(()=>{
         if(peer && peer.disconnected && !peer.destroyed){
           try{ peer.reconnect(); }catch(e){}
@@ -1447,7 +1444,6 @@
     myColor = 'b';
     peer = new Peer(PEER_OPTIONS);
 
-    // Prevent infinite "Joining..." freeze if network/NAT blocks WebRTC
     joinTimeoutTimer = setTimeout(()=>{
       if(!onlineReady){
         if(tryNum < 2){
