@@ -47,6 +47,21 @@
     align-items:center;
     padding:18px 14px 40px;
   }
+
+  /* Side Back Button */
+  #backBtn.side-back-btn{
+    position:fixed;
+    top:16px;
+    left:16px;
+    z-index:45;
+    padding:8px 13px;
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    font-weight:700;
+    box-shadow:0 6px 18px rgba(184,41,101,.14);
+  }
+  #backBtn.side-back-btn[hidden]{ display:none !important; }
+
   header{ text-align:center; margin-bottom:14px; max-width:640px; }
   header h1{
     font-family:var(--font-display);
@@ -148,6 +163,7 @@
   .join-row{ display:flex; gap:8px; }
   .room-input{
     flex:1;
+    min-width:0;
     background:var(--panel);
     border:1px solid var(--border-dim);
     border-radius:8px;
@@ -184,6 +200,7 @@
   .room-dot{
     width:9px; height:9px; border-radius:50%; background:#16a34a;
     box-shadow:0 0 8px rgba(22,163,74,.55);
+    flex-shrink:0;
   }
   .room-dot.waiting{ background:#ea580c; box-shadow:0 0 8px rgba(234,88,12,.55); animation:pulseClock 1.2s infinite; }
   .room-code-pill{
@@ -206,6 +223,79 @@
     color:var(--pink-bright);
     box-shadow:0 0 10px rgba(219,76,135,.28);
   }
+  .btn-mini.sound-muted{
+    opacity:.75;
+    border-color:rgba(190,18,60,.35);
+    color:#be123c;
+  }
+
+  /* Online Chat Box */
+  #chatBox{
+    grid-column:1 / -1;
+    background:var(--panel);
+    border:1px solid var(--border-dim);
+    border-radius:12px;
+    padding:10px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    box-shadow:0 4px 12px rgba(184,41,101,.06);
+  }
+  #chatBox[hidden]{ display:none; }
+  .chat-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    font-weight:700;
+    color:var(--pink-bright);
+    letter-spacing:.4px;
+  }
+  #chatMessages{
+    max-height:110px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    font-size:12.5px;
+    padding-right:4px;
+  }
+  .chat-msg{
+    line-height:1.4;
+    word-break:break-word;
+    background:var(--panel-2);
+    border-radius:7px;
+    padding:5px 9px;
+  }
+  .chat-msg.me{
+    background:#f7c5d8;
+    align-self:flex-end;
+  }
+  .chat-msg .chat-who{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    font-weight:700;
+    color:var(--pink-bright);
+    margin-right:6px;
+  }
+  .chat-form{
+    display:flex;
+    gap:8px;
+  }
+  #chatInput{
+    flex:1;
+    min-width:0;
+    background:var(--panel-2);
+    border:1px solid var(--border-dim);
+    border-radius:8px;
+    padding:7px 10px;
+    font-family:var(--font-body);
+    font-size:13px;
+    color:var(--ivory);
+    outline:none;
+  }
+  #chatInput:focus{ border-color:var(--pink-bright); background:#fff; }
 
   .promo-choices{ display:flex; gap:10px; justify-content:center; }
   .promo-choices button{
@@ -244,7 +334,8 @@
       "top    log"
       "board  log"
       "bottom log"
-      "ctrl   log";
+      "ctrl   log"
+      "chat   chat";
     gap:12px 18px;
     align-items:start;
   }
@@ -282,7 +373,7 @@
   .clock.low-time{ color:var(--danger); animation:pulseClock 1s infinite; }
   @keyframes pulseClock{ 0%,100%{opacity:1;} 50%{opacity:.45;} }
 
-  .board-wrap{ grid-area:board; display:flex; justify-content:center; }
+  .board-wrap{ grid-area:board; display:flex; justify-content:center; width:100%; }
   .board-frame{
     padding:10px;
     background:linear-gradient(155deg,#ffd6e5,#f7b8d0);
@@ -361,11 +452,13 @@
     background:var(--panel);
     border:1px solid var(--border-dim);
     border-radius:12px;
-    padding:14px 14px 8px;
-    max-height:520px;
-    display:flex; flex-direction:column;
-    box-shadow:0 4px 12px rgba(184,41,101,.06);
+    padding:14px;
+    height:520px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
   }
+
   #moveLogPanel h3{
     font-family:var(--font-display); font-size:15px; color:var(--pink-bright);
     margin:0 0 8px; font-weight:600; letter-spacing:.3px;
@@ -387,7 +480,27 @@
     font-size:13px; padding:10px 14px; text-align:center;
     border-bottom:2px solid #881337;
   }
+
+  /* ---------- Mobile & Tablet View Adjustments ---------- */
   @media (max-width:800px){
+    body{
+      padding:52px 10px 28px;
+    }
+    #backBtn.side-back-btn{
+      top:10px;
+      left:10px;
+      padding:6px 10px;
+      font-size:11.5px;
+    }
+    header{
+      margin-bottom:10px;
+    }
+    header h1{
+      font-size:24px;
+    }
+    header p{
+      font-size:12px;
+    }
     #gameArea{
       grid-template-columns:1fr;
       grid-template-areas:
@@ -396,9 +509,93 @@
         "board"
         "bottom"
         "log"
-        "ctrl";
+        "ctrl"
+        "chat";
+      gap:8px;
     }
-    #moveLogPanel{ max-height:160px; }
+    .player-card{
+      padding:8px 12px;
+      border-radius:10px;
+    }
+    .player-name{
+      font-size:12px;
+    }
+    .clock{
+      font-size:21px;
+    }
+    .board-frame{
+      padding:7px;
+      border-radius:11px;
+    }
+    .board{
+      width:min(90vw, 54vh, 460px);
+    }
+    .piece{
+      font-size:clamp(22px, 8.2vw, 38px);
+    }
+    .status-line{
+      font-size:12px;
+    }
+    #moveLogPanel{
+      height:auto;
+      max-height:135px;
+      padding:10px 12px 8px;
+    }
+    #moveLogPanel h3{
+      font-size:13.5px;
+      margin-bottom:4px;
+    }
+    #moveList{
+      font-size:12px;
+      line-height:1.65;
+    }
+    .controls{
+      gap:8px;
+    }
+    .controls .btn{
+      flex:1;
+      padding:10px 12px;
+      font-size:13px;
+    }
+  }
+
+  @media (max-width:480px){
+    .overlay{
+      padding:12px;
+    }
+    .card-box{
+      padding:20px 16px;
+    }
+    .card-box h2{
+      font-size:21px;
+    }
+    .time-grid{
+      gap:8px;
+    }
+    .time-btn{
+      padding:11px 6px;
+    }
+    .time-btn .mins{
+      font-size:18px;
+    }
+    .time-btn .label{
+      font-size:10px;
+    }
+    #roomBanner{
+      padding:8px 10px;
+      gap:6px;
+    }
+    .room-badge{
+      font-size:11.5px;
+      gap:6px;
+    }
+    .btn-mini{
+      padding:5px 8px;
+      font-size:11px;
+    }
+    .rank-label, .file-label{
+      font-size:8.5px;
+    }
   }
 
   footer{
@@ -416,6 +613,8 @@
   <div id="errorBanner" hidden></div>
   <audio id="remoteVoiceAudio" autoplay playsinline></audio>
 
+  <button type="button" id="backBtn" class="btn side-back-btn" hidden>← Back</button>
+
   <header>
     <h1>Chess ng Masasarap</h1>
     <p>Pumili ka lang, then buala. No legal-move hints. Wag ka mag illegal ah.</p>
@@ -428,11 +627,11 @@
       <h2>Tara Na BOT</h2>
       <p>Choose your opponent bot</p>
       <div class="time-grid" id="opponentGrid" style="margin-bottom:14px;">
-        <button class="time-btn opp-btn active" data-opp="human"><span class="mins">🧑</span><span class="label">Tao vs Tao ka ba?</span></button>
+        <button class="time-btn opp-btn active" data-opp="human"><span class="mins">👤</span><span class="label">Mamals vs Mamals</span></button>
         <button class="time-btn opp-btn" data-opp="easy"><span class="mins">🤖</span><span class="label">Pinanganak lang kahapon</span></button>
         <button class="time-btn opp-btn" data-opp="medium"><span class="mins">🤖</span><span class="label">Sakto lang</span></button>
         <button class="time-btn opp-btn" data-opp="hard"><span class="mins">🤖</span><span class="label">Hikaru local</span></button>
-        <button class="time-btn opp-btn online-span" data-opp="online"><span class="mins">🌐</span><span class="label">Online to, ikaw yan-tas-ako to</span></button>
+        <button class="time-btn opp-btn online-span" data-opp="online"><span class="mins">🌐</span><span class="label">Online</button>
       </div>
 
       <!-- Online Room Panel -->
@@ -442,14 +641,14 @@
           <button type="button" class="online-tab" id="tabJoin">Join Room (Black)</button>
         </div>
         <div id="createInfo">
-          <p class="online-hint" style="margin-top:0;">pili ka lang ng time dyan sa ilalim.</p>
+          <p class="online-hint" style="margin-top:0;">Pili ka lang ng time dyan sa ilalim.</p>
         </div>
         <div id="joinInfo" hidden>
           <div class="join-row">
             <input type="text" id="joinCodeInput" class="room-input" maxlength="8" placeholder="ENTER CODE">
             <button type="button" id="joinRoomBtn" class="btn brass" style="padding:10px 14px;">Join</button>
           </div>
-          <p class="online-hint">Time control is set automatically by the room host.</p>
+          <p class="online-hint">Time control is set automatically by your master, dog.</p>
         </div>
         <p id="onlineErr" class="online-err" hidden></p>
       </div>
@@ -484,7 +683,7 @@
   <!-- Result overlay -->
   <div id="resultOverlay" class="overlay" hidden>
     <div class="card-box">
-      <h2 id="resultTitle">Checkmate Basik, palakas ka pa.</h2>
+      <h2 id="resultTitle">Checkmate BASIK, palakas ka pa.</h2>
       <p id="resultDetail" class="result-detail">White wins the game.</p>
       <button id="playAgainBtn" class="btn brass">Ano Tara</button>
     </div>
@@ -501,7 +700,8 @@
         <span class="room-code-pill" id="roomCodeDisplay">------</span>
         <button type="button" class="btn-mini" id="copyCodeBtn">Copy</button>
         <button type="button" class="btn-mini accent" id="copyLinkBtn">Copy Link</button>
-        <button type="button" class="btn-mini" id="micToggleBtn">Mic: Off</button>
+        <button type="button" class="btn-mini" id="micToggleBtn" aria-label="Toggle microphone">🔇 Mic: Off</button>
+        <button type="button" class="btn-mini" id="soundToggleBtn" aria-label="Toggle game sound">🔊 Sound: On</button>
       </div>
     </div>
 
@@ -528,19 +728,31 @@
     </div>
 
     <div class="status-line" id="statusLine">White to move</div>
-
     <aside id="moveLogPanel">
-      <h3>Moves</h3>
-      <ol id="moveList"></ol>
+    <h3>Moves</h3>
+    <ol id="moveList"></ol>
     </aside>
 
     <div class="controls">
-      <button class="btn danger" id="resignBtn">Resign mahina</button>
+      <button class="btn danger" id="resignBtn">Resign weakling</button>
       <button class="btn" id="newGameBtn">Ano isa pa?</button>
     </div>
+
+    <section id="chatBox" hidden aria-label="Room chat">
+      <div class="chat-header">
+        <span>CHAT</span>
+        <span id="chatHint">ahhhhhh</span>
+      </div>
+      <div id="chatMessages"></div>
+      <form class="chat-form" id="chatForm">
+        <input type="text" id="chatInput" maxlength="240" placeholder="Mag-trashtalk dito..." autocomplete="off">
+        <button type="submit" class="btn-mini accent" id="chatSendBtn">Send</button>
+      </form>
+    </section>
+
   </main>
 
-  <footer>©Ang sarap mo ya!.</footer>
+  <footer>Ang sarap mo ya!.</footer>
 
 <noscript>
   <div style="max-width:420px;margin:40px auto;text-align:center;color:#ffffff;background:#be123c;padding:20px;border-radius:10px;font-family:sans-serif;">
@@ -574,6 +786,8 @@
     draw:      "https://raw.githubusercontent.com/k4hav/chessmasarap/7759e8d699cac2dc00b52e4a6189e77dde409c5e/Audio/Get%20out%20sound%20effect__%28M4A_128K%29.mp3.mp4"
   };
 
+  let soundMuted = false;
+
   const audioCache = {};
   Object.keys(AUDIO_URLS).forEach(key=>{
     const a = new Audio(AUDIO_URLS[key]);
@@ -582,6 +796,7 @@
   });
 
   function playClip(name, vol){
+    if(soundMuted) return;
     const src = audioCache[name];
     if(!src) return;
     try{
@@ -602,6 +817,7 @@
   }
 
   function tone(freq, startOffset, dur, opts){
+    if(soundMuted) return;
     opts = opts || {};
     const ctx = getCtx();
     if(!ctx) return;
@@ -1114,7 +1330,7 @@
   const COMPUTER_DEPTH = { easy:1, medium:2, hard:3 };
 
   /* ============================================================
-     UI / APP STATE + STABLE ONLINE PEERJS MULTIPLAYER + OPEN MIC
+     UI / APP STATE + STABLE ONLINE PEERJS MULTIPLAYER + OPEN MIC + CHAT
      ============================================================ */
   const boardEl = document.getElementById('board');
   const setupOverlay = document.getElementById('setupOverlay');
@@ -1138,6 +1354,7 @@
   const resignBtn = document.getElementById('resignBtn');
   const newGameBtn = document.getElementById('newGameBtn');
   const playAgainBtn = document.getElementById('playAgainBtn');
+  const backBtn = document.getElementById('backBtn');
 
   // Online UI elements
   const onlineBox = document.getElementById('onlineBox');
@@ -1157,7 +1374,16 @@
   const copyCodeBtn = document.getElementById('copyCodeBtn');
   const copyLinkBtn = document.getElementById('copyLinkBtn');
   const micToggleBtn = document.getElementById('micToggleBtn');
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
   const remoteVoiceAudio = document.getElementById('remoteVoiceAudio');
+
+  // Chat UI elements
+  const chatBox = document.getElementById('chatBox');
+  const chatHint = document.getElementById('chatHint');
+  const chatMessages = document.getElementById('chatMessages');
+  const chatForm = document.getElementById('chatForm');
+  const chatInput = document.getElementById('chatInput');
+  const chatSendBtn = document.getElementById('chatSendBtn');
 
   let gameState = createInitialState();
   let selected = null;
@@ -1209,10 +1435,68 @@
   let micEnabled = false;
   let activeMediaCall = null;
 
+  function resetChatUI(){
+    chatMessages.innerHTML = '';
+    chatInput.value = '';
+    updateChatState();
+  }
+
+  function updateChatState(){
+    if(!isOnline){
+      chatBox.hidden = true;
+      return;
+    }
+    chatBox.hidden = false;
+    const canChat = !!(onlineReady && conn && conn.open);
+    chatInput.disabled = !canChat;
+    chatSendBtn.disabled = !canChat;
+    chatHint.textContent = canChat ? 'Live' : 'Wait ka lang dyan';
+  }
+
+  function appendChatMessage(senderLabel, text, isMe){
+    const clean = String(text || '').trim();
+    if(!clean) return;
+    const row = document.createElement('div');
+    row.className = 'chat-msg' + (isMe ? ' me' : '');
+
+    const who = document.createElement('span');
+    who.className = 'chat-who';
+    who.textContent = senderLabel + ':';
+
+    const body = document.createElement('span');
+    body.textContent = ' ' + clean;
+
+    row.appendChild(who);
+    row.appendChild(body);
+    chatMessages.appendChild(row);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  chatForm.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    if(!isOnline || !onlineReady || !conn || !conn.open) return;
+    const text = chatInput.value.trim();
+    if(!text) return;
+    sendNet({ type: 'chat', text });
+    const myLabel = (myColor === 'w') ? 'You (White)' : 'You (Black)';
+    appendChatMessage(myLabel, text, true);
+    chatInput.value = '';
+  });
+
   function updateMicButtonUI(){
-    micToggleBtn.textContent = micEnabled ? 'Mic: On (Live)' : 'Mic: Off';
+    micToggleBtn.textContent = micEnabled ? '🎤 Mic: On (Live)' : '🔇 Mic: Off';
     micToggleBtn.classList.toggle('mic-live', micEnabled);
   }
+
+  function updateSoundButtonUI(){
+    soundToggleBtn.textContent = soundMuted ? '🔇 Sound: Off' : '🔊 Sound: On';
+    soundToggleBtn.classList.toggle('sound-muted', soundMuted);
+  }
+
+  soundToggleBtn.addEventListener('click', ()=>{
+    soundMuted = !soundMuted;
+    updateSoundButtonUI();
+  });
 
   function attachRemoteStream(remoteStream){
     if(!remoteVoiceAudio || !remoteStream) return;
@@ -1310,6 +1594,7 @@
     onlineReady = false;
     roomCode = '';
     roomBanner.hidden = true;
+    chatBox.hidden = true;
     joinRoomBtn.disabled = false;
     joinRoomBtn.textContent = 'Join';
     clearUrlRoomParam();
@@ -1406,6 +1691,7 @@
     onlineReady = true;
     roomDot.classList.remove('waiting');
     roomStatusText.textContent = 'Opponent connected — Playing as White';
+    updateChatState();
     sendNet({ type: 'init', minsValue: hostMinsValue });
     updateStatusLine();
     Sound.gameStart();
@@ -1413,6 +1699,7 @@
 
   function bindConnection(connection){
     conn = connection;
+    conn.on('open', ()=> updateChatState());
     conn.on('data', (data)=>{
       if(!data || typeof data !== 'object') return;
       if(data.type === 'hello' && myColor === 'w'){
@@ -1428,8 +1715,12 @@
         roomCodeDisplay.textContent = roomCode;
         roomDot.classList.remove('waiting');
         roomStatusText.textContent = 'Connected — Playing as Black';
+        updateChatState();
         renderAll();
         Sound.gameStart();
+      } else if(data.type === 'chat'){
+        const oppLabel = (myColor === 'w') ? 'Opponent (Black)' : 'Opponent (White)';
+        appendChatMessage(oppLabel, data.text, false);
       } else if(data.type === 'move'){
         if(gameOverFlag) return;
         const legal = legalMoves(gameState, data.move.from.r, data.move.from.c);
@@ -1458,6 +1749,7 @@
     conn.on('close', ()=>{
       clearJoinTimers();
       stopMic();
+      updateChatState();
       if(!gameOverFlag && isOnline){
         roomDot.classList.add('waiting');
         roomStatusText.textContent = 'Opponent disconnected';
@@ -1486,7 +1778,7 @@
 
     peer.on('open', ()=>{
       if(!onlineReady){
-        roomStatusText.textContent = "Waiting, i'm the man who can't be moved...";
+        roomStatusText.textContent = "I'm the man who can't be moved...";
         updateStatusLine();
       }
       hostHeartbeatTimer = setInterval(()=>{
@@ -1538,6 +1830,7 @@
     roomDot.classList.add('waiting');
     roomCodeDisplay.textContent = roomCode;
     roomStatusText.textContent = 'Creating room on server...';
+    resetChatUI();
     updateStatusLine();
 
     connectHostPeer();
@@ -1584,6 +1877,7 @@
         roomBanner.hidden = false;
         roomCodeDisplay.textContent = code;
         roomStatusText.textContent = 'Connected — Syncing board...';
+        updateChatState();
         sendNet({ type: 'hello' });
         helloRetryTimer = setInterval(()=>{
           if(onlineReady){
@@ -1815,7 +2109,7 @@
   function updateStatusLine(){
     if(gameOverFlag) return;
     if(isOnline && !onlineReady){
-      statusLineEl.textContent = 'Share room code ' + roomCode + ' or invite link to start';
+      statusLineEl.textContent = 'Share mo yung code, ' + roomCode + ' or invite lang sa link if gusto mo na mag start bading';
       return;
     }
     const color = gameState.turn==='w' ? 'White' : 'Black';
@@ -1915,8 +2209,8 @@
     const winnerName = winnerColor==='w' ? 'White' : (winnerColor==='b' ? 'Black' : null);
     switch(reason){
       case 'checkmate': title='Checkmate Basik, palakas ka pa.'; detail = winnerName + ' wins the game.'; break;
-      case 'timeout': title='Time Forfeit'; detail = winnerName + ' wins on time.'; break;
-      case 'resignation': title='Resignation'; detail = winnerName + ' wins by resignation.'; break;
+      case 'timeout': title='Time Forfeit'; detail = winnerName + ' wins on time, pagong yan sha.'; break;
+      case 'resignation': title='Resignation'; detail = winnerName + ' wins by resignation, ang hina ng kalaban.'; break;
       case 'disconnect': title='Opponent Left'; detail = winnerName + ' wins by forfeit.'; break;
       case 'stalemate': title='Stalemate'; detail = 'The game is drawn.'; break;
       case 'draw-fifty': title='Draw'; detail = 'Draw by the fifty-move rule.'; break;
@@ -1938,6 +2232,8 @@
     vsComputer = (!isOnline && opponentMode !== 'human');
     computerThinking = false;
     updateMicButtonUI();
+    updateSoundButtonUI();
+    updateChatState();
 
     if(isOnline){
       if(myColor === 'w'){
@@ -1964,6 +2260,7 @@
     setupOverlay.hidden = true;
     resultOverlay.hidden = true;
     gameArea.hidden = false;
+    backBtn.hidden = false;
     renderAll();
   }
 
@@ -1986,6 +2283,7 @@
     cleanupNetwork();
     resultOverlay.hidden = true;
     gameArea.hidden = true;
+    backBtn.hidden = true;
     setupOverlay.hidden = false;
   });
 
@@ -2003,27 +2301,51 @@
   newGameBtn.addEventListener('click', ()=>{
     const ok = confirm('End the current game and start a new one?');
     if(!ok) return;
+
     cleanupNetwork();
     gameOverFlag = true;
     clockRunning = false;
     clearInterval(clockInterval);
-    gameArea.hidden = true;
-    setupOverlay.hidden = false;
-  });
 
-  (function checkInviteParam(){
+    gameArea.hidden = true;
+    backBtn.hidden = true;
+    setupOverlay.hidden = false;
+});
+
+(function checkInviteParam(){
     try{
-      const params = new URLSearchParams(window.location.search);
-      const inviteRoom = params.get('room');
-      if(inviteRoom){
-        selectOpponentMode('online');
-        tabJoin.click();
-        joinCodeInput.value = inviteRoom.toUpperCase();
-        setOnlineError('Connecting to room ' + inviteRoom.toUpperCase() + '...');
-        joinRoomByCode(inviteRoom);
-      }
+        const params = new URLSearchParams(window.location.search);
+        const inviteRoom = params.get('room');
+
+        if(inviteRoom){
+            selectOpponentMode('online');
+            tabJoin.click();
+            joinCodeInput.value = inviteRoom.toUpperCase();
+            setOnlineError('Connecting to room ' + inviteRoom.toUpperCase() + '...');
+            joinRoomByCode(inviteRoom);
+        }
     }catch(e){}
-  })();
+})();
+
+backBtn.addEventListener('click', ()=>{
+    const ok = confirm('Return to the main menu?');
+
+    if(!ok) return;
+
+    cleanupNetwork();
+    gameOverFlag = true;
+    clockRunning = false;
+
+    clearInterval(clockInterval);
+
+    gameArea.hidden = true;
+    backBtn.hidden = true;
+    resultOverlay.hidden = true;
+    setupOverlay.hidden = false;
+});
+
+updateMicButtonUI();
+updateSoundButtonUI();
 
 })();
 </script>
