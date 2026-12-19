@@ -48,7 +48,7 @@
     padding:18px 14px 40px;
   }
 
-  /* Side Back Button */
+  /* Side Back Button  */
   #backBtn.side-back-btn{
     position:fixed;
     top:16px;
@@ -1231,9 +1231,7 @@
     };
   }
 
-  /* ============================================================
-     COMPUTER ikaw (minimax + alpha-beta pruning)
-     ============================================================ */
+  /* COMPUTER */
   const PIECE_VALUE = { P:100, N:320, B:330, R:500, Q:900, K:0 };
   const CENTER_SQUARES = { '3,3':1,'3,4':1,'4,3':1,'4,4':1, '2,2':1,'2,3':1,'2,4':1,'2,5':1,'3,2':1,'3,5':1,'4,2':1,'4,5':1,'5,2':1,'5,3':1,'5,4':1,'5,5':1 };
 
@@ -1329,9 +1327,7 @@
 
   const COMPUTER_DEPTH = { easy:1, medium:2, hard:3 };
 
-  /* ============================================================
-     UI / APP STATE + STABLE ONLINE PEERJS MULTIPLAYER + OPEN MIC + CHAT
-     ============================================================ */
+  //UI 
   const boardEl = document.getElementById('board');
   const setupOverlay = document.getElementById('setupOverlay');
   const gameArea = document.getElementById('gameArea');
@@ -1394,7 +1390,7 @@
   let whiteTime = 0, blackTime = 0;
   let clockRunning = false;
   let clockInterval = null;
-  let opponentMode = 'human'; // 'human' | 'easy' | 'medium' | 'hard' | 'online'
+  let opponentMode = 'human';
   let vsComputer = false;
   const computerColor = 'b';
   let computerThinking = false;
@@ -1430,7 +1426,7 @@
   let hostHeartbeatTimer = null;
   let hostMinsValue = '10';
 
-  // Open Mic state (only activates when user clicks Mic button)
+  // Open Mic state
   let localStream = null;
   let micEnabled = false;
   let activeMediaCall = null;
