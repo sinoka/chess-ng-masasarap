@@ -617,7 +617,7 @@
 
   <header>
     <h1>Chess ng Masasarap</h1>
-    <p>Pumili ka lang, then buala. No legal-move hints. Wag ka mag illegal ah.</p>
+    <p>masarap ka ba?</p>
     <div class="hairline"></div>
   </header>
 
@@ -631,7 +631,7 @@
         <button class="time-btn opp-btn" data-opp="easy"><span class="mins">🤖</span><span class="label">Pinanganak lang kahapon</span></button>
         <button class="time-btn opp-btn" data-opp="medium"><span class="mins">🤖</span><span class="label">Sakto lang</span></button>
         <button class="time-btn opp-btn" data-opp="hard"><span class="mins">🤖</span><span class="label">Hikaru local</span></button>
-        <button class="time-btn opp-btn online-span" data-opp="online"><span class="mins">🌐</span><span class="label">Online</button>
+        <button class="time-btn opp-btn online-span" data-opp="online"><span class="mins">🌐</span><span class="label">Online</span></button>
       </div>
 
       <!-- Online Room Panel -->
@@ -693,7 +693,7 @@
     <div id="roomBanner" hidden>
       <div class="room-badge">
         <span class="room-dot waiting" id="roomDot"></span>
-        <span id="roomStatusText">Connecting to room server...</span>
+        <span id="roomStatusText">Connecting, try mo kung may pag-asa pa...</span>
       </div>
       <div class="room-badge">
         <span>ROOM:</span>
@@ -745,7 +745,7 @@
       </div>
       <div id="chatMessages"></div>
       <form class="chat-form" id="chatForm">
-        <input type="text" id="chatInput" maxlength="240" placeholder="Mag-trashtalk dito..." autocomplete="off">
+        <input type="text" id="chatInput" maxlength="240" placeholder="Mangtrashtalk dito..." autocomplete="off">
         <button type="submit" class="btn-mini accent" id="chatSendBtn">Send</button>
       </form>
     </section>
@@ -774,15 +774,15 @@
   "use strict";
 
   const AUDIO_URLS = {
-    move:      "https://raw.githubusercontent.com/sinoka/chess-ng-masasarap/main/Audio/Gun%20Reload.mp3",
-    capture:   "https://raw.githubusercontent.com/sinoka/chess-ng-masasarap/main/Audio/Gun%20Shot%20_.mp3",
-    castle:    "https://raw.githubusercontent.com/sinoka/chess-ng-masasarap/main/Audio/cashel.mp3",
-    promote:   "https://raw.githubusercontent.com/sinoka/chess-ng-masasarap/main/Audio/laugh%20puneet.mp3",
-    check:     "https://raw.githubusercontent.com/sinoka/chess-ng-masasarap/main/Audio/Heen_Check.mp3",
-    checkmate: "https://raw.githubusercontent.com/sinoka/chess-ng-masasarap/main/Audio/check%20mate.mp3",
-    illegal:   "https://raw.githubusercontent.com/sinoka/chess-ng-masasarap/main/Audio/Ayeein%20_Wrong%20move.mp3",
-    win:       "https://raw.githubusercontent.com/sinoka/chess-ng-masasarap/main/Audio/Winning.mp4",
-    draw:      "https://raw.githubusercontent.com/sinoka/chess-ng-masasarap/main/Audio/Get%20out%20sound%20effect__%28M4A_128K%29.mp3.mp4"
+    move:      "https://raw.githubusercontent.com/k4hav/Kabinate/fcda1c112cc29f30dee9c87b41194c3411baf747/Audio/Gun%20Reload.mp3",
+    capture:   "https://raw.githubusercontent.com/k4hav/Kabinate/ce5e37f0596674a0e9ae78d4fbaa3c0c776f9df5/Audio/Gun%20Shot%20_.mp3",
+    castle:    "https://raw.githubusercontent.com/k4hav/Kabinate/e3a7158232e805cff73caafe75fe7d9a4472ef48/Audio/cashel.mp3",
+    promote:   "https://raw.githubusercontent.com/k4hav/Kabinate/e3a7158232e805cff73caafe75fe7d9a4472ef48/Audio/laugh%20puneet.mp3",
+    check:     "https://raw.githubusercontent.com/k4hav/Kabinate/ce5e37f0596674a0e9ae78d4fbaa3c0c776f9df5/Audio/Heen_Check.mp3",
+    checkmate: "https://raw.githubusercontent.com/k4hav/Kabinate/ce5e37f0596674a0e9ae78d4fbaa3c0c776f9df5/Audio/check%20mate.mp3",
+    illegal:   "https://raw.githubusercontent.com/k4hav/Kabinate/e3a7158232e805cff73caafe75fe7d9a4472ef48/Audio/Ayeein%20_Wrong%20move.mp3",
+    win:       "https://raw.githubusercontent.com/k4hav/Kabinate/e3a7158232e805cff73caafe75fe7d9a4472ef48/Audio/Winning.mp4",
+    draw:      "https://raw.githubusercontent.com/k4hav/Kabinate/7759e8d699cac2dc00b52e4a6189e77dde409c5e/Audio/Get%20out%20sound%20effect__%28M4A_128K%29.mp3.mp4"
   };
 
   let soundMuted = false;
@@ -846,7 +846,7 @@
     check(){ playClip('check'); },
     checkmate(){ playClip('checkmate'); },
     illegal(){ playClip('illegal'); },
-    gameStart(){ playClip('gameStart'); },
+    gameStart(){ playClip('gameStart', 0.45); },
     win(){ playClip('win'); },
     draw(){ playClip('draw'); },
     turnChange(){ tone(700, 0, 0.045, {type:'sine', vol:0.07}); },
@@ -1326,7 +1326,7 @@
 
   const COMPUTER_DEPTH = { easy:1, medium:2, hard:3 };
 
-  //UI 
+  //UI
   const boardEl = document.getElementById('board');
   const setupOverlay = document.getElementById('setupOverlay');
   const gameArea = document.getElementById('gameArea');
@@ -2294,7 +2294,7 @@
   });
 
   newGameBtn.addEventListener('click', ()=>{
-    const ok = confirm('End the current game and start a new one?');
+    const ok = confirm('End the current relationship and start a new one?');
     if(!ok) return;
 
     cleanupNetwork();
@@ -2323,7 +2323,7 @@
 })();
 
 backBtn.addEventListener('click', ()=>{
-    const ok = confirm('Return to the main menu?');
+    const ok = confirm('Return or move on?');
 
     if(!ok) return;
 
